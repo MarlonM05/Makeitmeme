@@ -8,7 +8,7 @@ anonym (😐 bis 💀). Am Ende gibt es ein Podium und das Meme des Spiels.
 
 ## Features
 
-- Über 200 handverlesene GIFs und Bilder (Reaktions-GIFs von [GIPHY](https://giphy.com), deutsche Memes, Meme-Vorlagen von [Imgflip](https://imgflip.com/memetemplates)). Alles, was im Admin-Panel aussortiert wurde, ist auch aus dem Katalog und dem Ordner `g/` entfernt (steht aber weiter in der Git-Historie)
+- Über 300 handverlesene GIFs und Bilder (Reaktions-GIFs von [GIPHY](https://giphy.com), deutsche Memes, Meme-Vorlagen von [Imgflip](https://imgflip.com/memetemplates)). Alles, was im Admin-Panel aussortiert wurde, ist auch aus dem Katalog und dem Ordner `g/` entfernt (steht aber weiter in der Git-Historie)
   - Derbe Memes (Mittelfinger, „Fuck you“, „Scheiß drauf“, Wurst/Banane-Humor …) nur, wenn der Host „Derbe Memes (ab 16)“ einschaltet
 - Topf wählbar: Alle, nur Deutsch, nur International oder nur Vorlagen
 - Modi: Klassisch (jeder eigene GIFs), Duell (alle dasselbe GIF), Mix
