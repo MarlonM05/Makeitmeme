@@ -4,20 +4,12 @@ Ein Mehrspieler-Spiel im Stil von „Make It Meme“, nur mit GIFs: Einer erstel
 4-Buchstaben-Code, alle wählen aus 3 GIFs, schreiben eine Caption und bewerten die Memes der anderen
 anonym (😐 bis 💀). Am Ende gibt es ein Podium und das Meme des Spiels.
 
-**Spielen:** https://giffig.marlongames.com (alle Spiele: https://marlongames.com)
-
-**Auf Cloudflare hosten:** `wrangler.jsonc` ist schon da. Im Cloudflare-Dashboard unter *Workers & Pages* den Worker
-`makeitmeme` öffnen → *Settings → Build → Git repository → Connect* und dieses Repo wählen (Branch `main`,
-Build-Befehl leer lassen, Deploy-Befehl `npx wrangler deploy`). Danach geht jeder Push auf `main` automatisch online
-unter `https://giffig.marlongames.com`. Was nicht hochgeladen wird, steht in `.assetsignore`.
+**Spielen:** https://marlonm05.github.io/Makeitmeme/ (sobald GitHub Pages aktiviert ist, siehe unten)
 
 ## Features
 
-- Über 800 GIFs und Bilder:
-  - rund 650 internationale Reaktions-GIFs von [GIPHY](https://giphy.com) (WTF, Bruh, Cringe, Fails, Crashs, Essen, Trinken, Feuerwehr, dicke Tiere, Meerestiere, Kulturen, lustige Rentner, besoffen, Blasmusik, Creepy …)
-  - rund 150 deutsche Memes und Regionales (Norddeutschland: Moin, Hafen, Möwen, Robben; Karneval, Bayern, Schwaben, Ruhrpott, Bernd das Brot, Heinz Comedy, Dittsche, Tagesschau, „Bruder muss los“, Deutsche Bahn …)
-  - 81 klassische Meme-Vorlagen von [Imgflip](https://imgflip.com/memetemplates) (Drake, This Is Fine, Distracted Boyfriend …)
-  - Derbe Memes (Mittelfinger, „Fuck you“, „Scheiß drauf“ …) nur, wenn der Host „Derbe Memes (ab 16)“ einschaltet
+- Über 300 handverlesene GIFs und Bilder (Reaktions-GIFs von [GIPHY](https://giphy.com), deutsche Memes, Meme-Vorlagen von [Imgflip](https://imgflip.com/memetemplates)). Alles, was im Admin-Panel aussortiert wurde, ist auch aus dem Katalog und dem Ordner `g/` entfernt (steht aber weiter in der Git-Historie)
+  - Derbe Memes (Mittelfinger, „Fuck you“, „Scheiß drauf“, Wurst/Banane-Humor …) nur, wenn der Host „Derbe Memes (ab 16)“ einschaltet
 - Topf wählbar: Alle, nur Deutsch, nur International oder nur Vorlagen
 - Modi: Klassisch (jeder eigene GIFs), Duell (alle dasselbe GIF), Mix
 - Neu-Würfe pro Runde einstellbar (3, 5 oder 7), 3 Textstile, „💡 Idee“-Knopf mit deutschen Meme-Situationen (derbe Ideen bei Derb-Modus)
@@ -63,7 +55,7 @@ Nach Änderungen an `src/giffig.html`: `python3 build.py`
 
 ## Admin-Seite (nur für dich)
 
-`admin.html` (online unter `…/Makeitmeme/admin.html`) ist deine Verwaltung. Die Seite selbst kann jeder aufrufen, ohne Passwort
+`admin.html` ist deine Verwaltung. Sie ist erreichbar unter **https://giffig.marlongames.com/admin** und weiterhin unter `…/Makeitmeme/admin.html`. Die Admin-Funktion lässt Anfragen von `marlonm05.github.io`, `marlongames.com` und allen Unterdomains davon zu (siehe `ORIGIN_OK` in `supabase/functions/giffig-admin/index.ts`). Die Seite selbst kann jeder aufrufen, ohne Passwort
 geht aber nichts: Jede Änderung prüft der Server (`supabase/functions/giffig-admin`), nicht der Browser.
 
 **Bilder** (Tab „Bilder“)
