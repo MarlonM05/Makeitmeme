@@ -1,0 +1,10 @@
+// Cloudflare Workers (statische Seite): entspricht der Konfiguration, die Wrangler hier bisher bei jedem Bau selbst erzeugt hat.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "makeitmeme",
+  "compatibility_date": "2026-11-27",
+  "observability": { "enabled": true },
+  "assets": { "directory": "." },
+  // Nötig, damit Cloudflare für andere Branches eine Vorschau bauen kann
+  "previews": {}
+}
