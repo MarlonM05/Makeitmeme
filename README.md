@@ -4,7 +4,7 @@ Ein Mehrspieler-Spiel im Stil von „Make It Meme“, nur mit GIFs: Einer erstel
 4-Buchstaben-Code, alle wählen aus 3 GIFs, schreiben eine Caption und bewerten die Memes der anderen
 anonym (😐 bis 💀). Am Ende gibt es ein Podium und das Meme des Spiels.
 
-**Spielen:** https://marlonm05.github.io/Makeitmeme/ (sobald GitHub Pages aktiviert ist, siehe unten)
+**Spielen:** https://giffig.marlongames.com (alle Spiele: https://marlongames.com)
 
 ## Features
 
