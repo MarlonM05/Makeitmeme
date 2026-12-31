@@ -127,6 +127,23 @@ input[type=text]::placeholder { color: #9a9187; font-weight: 400; }
 .pl .pts { font-family: var(--font-display); font-weight: 400; font-size: 14px; font-variant-numeric: tabular-nums; }
 .pl .ok { color: #0f8a55; font-weight: 800; }
 .pl .crown { font-size: 14px; }
+.pl .kick { border: 0; background: none; padding: 6px 4px; margin: -6px -6px -6px -2px; font-weight: 800; font-size: 14px; opacity: .55; line-height: 1; }
+.pl .kick:hover { opacity: 1; color: #c0262d; }
+.next-bar { position: sticky; bottom: max(12px, env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; z-index: 5; }
+/* Im Raum zählt der Platz: Werbetext weg, während der Runde auch ein kleineres Logo */
+body.inroom .tag, body.playing #specLinkBtn { display: none; }
+body.playing .logo { font-size: 38px; -webkit-text-stroke-width: 2px; text-shadow: 3px 3px 0 var(--ink); }
+body.playing .wrap { gap: 14px; }
+@media (max-width: 680px) {
+  body.playing .topbar { flex-wrap: nowrap; align-items: center; }
+  body.playing .topbar .row { gap: 8px; }
+  body.playing .codechip { padding: 3px 8px; } body.playing .codechip b { font-size: 18px; } body.playing .codechip .label, body.playing #copyBtn, body.playing #shareBtn { display: none; }
+  body.playing .timer { flex: none; width: 58px; height: 58px; font-size: 24px; }
+  body.playing .phase-title { font-size: 24px; }
+  body.playing .pl { padding: 2px 10px 2px 2px; font-size: 14px; } body.playing .pl .av { width: 28px; height: 28px; font-size: 16px; }
+  body.playing .ratings { position: sticky; bottom: max(8px, env(safe-area-inset-bottom, 0px)); z-index: 5; flex-wrap: nowrap; gap: 6px; width: 100%; }
+  body.playing .rate { flex: 1 1 0; width: auto; min-width: 0; padding: 5px 2px 4px; font-size: 11px; } body.playing .rate span { font-size: 26px; }
+}
 
 .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
 .seg { display: flex; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; background: #fff; }
@@ -383,6 +400,7 @@ body.chat-open { padding-bottom: calc(44vh + 24px); }
 
     <section id="pRes" class="stack" hidden>
       <div class="results" id="results"></div>
+      <div class="next-bar" id="nextBar" hidden><button class="btn big mint" id="nextBtn" type="button">Weiter ▶</button></div>
     </section>
 
     <section id="pEnd" class="stack" hidden>
@@ -606,7 +624,13 @@ const ROUND_BONUS = 2;
 const IDEAS_DERB = [
   "Wenn du nach der Party aufwachst", "Mein Gesicht nach dem fünften Jägermeister", "Wenn der Ex wieder schreibt", "Wenn jemand auf dem Klo telefoniert",
   "Wenn das Klopapier alle ist", "Ich mit Kater am Sonntag", "Wenn jemand im Bus furzt", "Wenn der Chef dich in der Kneipe sieht",
-  "Wenn Mama deinen Browserverlauf findet", "Wenn du betrunken deinem Ex schreibst", "Die Gruppe um 4 Uhr morgens beim Döner", "Wenn jemand dein Bier austrinkt"
+  "Wenn Mama deinen Browserverlauf findet", "Wenn du betrunken deinem Ex schreibst", "Die Gruppe um 4 Uhr morgens beim Döner", "Wenn jemand dein Bier austrinkt",
+  "Wenn der Döner um 4 Uhr doch keine gute Idee war", "Ich auf dem Weg zum dritten Klogang", "Wenn der Kumpel sagt: Nur ein Bier", "Mein Magen nach dem Festival-Dixi",
+  "Wenn du die Nachricht im falschen Chat schickst", "Der Morgen nach der Weihnachtsfeier", "Wenn jemand im Aufzug einen fahren lässt", "Ich, wenn das Bier alle ist",
+  "Wenn dein Date deine Mutter mitbringt", "Karaoke nach dem achten Shot", "Wenn die Nachbarn wieder laut werden", "Wenn du nachts im Suff bei Amazon bestellst",
+  "Der Blick, wenn das Klo nicht abschließt", "Ich zu meinem Wecker", "Wenn der Schwiegervater einen Schnaps ausgibt", "Wenn die Hose beim Bücken reißt",
+  "Mein letztes bisschen Würde auf Malle", "Wenn jemand sagt: Riech mal", "Nach dem Scharf-Döner am nächsten Tag", "Wenn der Ex mit der Neuen auftaucht",
+  "Wenn du im Meeting aus Versehen nicht stumm bist", "Junggesellenabschied, Stunde neun"
 ];
 const IDEAS = [
   "Wenn der Döner 8 € kostet", "Ich nach dem Abi", "Mama: Ich geh nur kurz in den Laden", "Wenn die Klassenarbeit zurückkommt",
@@ -618,7 +642,34 @@ const IDEAS = [
   "Brief vom Finanzamt im Briefkasten", "Wenn das Handy im Unterricht klingelt", "Die Ferien sind vorbei", "Papa am Grill",
   "Wenn jemand meine Pommes klaut", "Wenn der Bus vor deiner Nase wegfährt", "Freitag, 15 Uhr", "Ich beim Elternabend",
   "Wenn die Pizza endlich kommt", "Ich bei der Steuererklärung", "Wenn du Tschüss sagst und in dieselbe Richtung gehst", "Der Schulgong in der letzten Stunde",
-  "Wenn jemand im Zug laut telefoniert", "Ich, wenn es Freibier gibt", "Die Mülltrennung in meiner WG", "Wenn der Chef sagt: Kurze Frage"
+  "Wenn jemand im Zug laut telefoniert", "Ich, wenn es Freibier gibt", "Die Mülltrennung in meiner WG", "Wenn der Chef sagt: Kurze Frage",
+  "Wenn jemand „Wir telefonieren nochmal“ sagt", "Kellner: „Guten Appetit!“ Ich: „Gleichfalls!“", "Wenn die Kasse nebenan aufmacht", "Der Typ mit einem Artikel an der Kasse",
+  "Wenn der Pfandautomat voll ist", "Ich im Ikea ohne Einkaufszettel", "Papa, wenn das Licht noch an ist", "Papa am Thermostat",
+  "Wenn im Zug jemand auf deinem reservierten Platz sitzt", "Durchsage: Wagenreihung geändert", "Schienenersatzverkehr", "Wenn der ICE auf offener Strecke hält",
+  "Wenn du im Regen auf den Bus wartest", "Ich, 10 Minuten vor dem Wecker", "Ich, wenn ich eigentlich lernen sollte", "Ich um 3 Uhr nachts vor dem Kühlschrank",
+  "Wenn die Lehrerin sagt: Partnerarbeit", "Der Streber erinnert an die Hausaufgaben", "Wenn du drangenommen wirst und nicht aufgepasst hast", "Mathe, letzte Stunde",
+  "Die Klausur vs. der Übungszettel", "Wenn der Beamer wieder nicht geht", "Wandertag bei 35 Grad", "Referat, und der Partner ist krank",
+  "Mein Gehirn während der Prüfung", "Abgabe 23:59 Uhr, ich um 23:58 Uhr", "Wenn „Kurze Frage“ 40 Minuten dauert", "Das Meeting hätte eine E-Mail sein können",
+  "Der Praktikant am ersten Tag", "Wenn der Chef hinter dir steht", "Freitag um 16:59 Uhr klingelt das Telefon", "Ich im Homeoffice",
+  "Der Kollege, der Fisch in der Mikrowelle macht", "Wenn der Drucker wieder zickt", "Erster Arbeitstag nach dem Urlaub", "Wenn die Rechnung für den Handwerker kommt",
+  "Oma packt noch was für unterwegs ein", "Onkel Klaus auf der Familienfeier", "Wenn die Tante fragt, ob du schon jemanden hast", "Mama ruft dich mit vollem Namen",
+  "Mama fragt, ob ich das Fleisch aufgetaut habe", "Geschwister, wenn du Ärger bekommst", "Der Hund, wenn du die Leberwurst holst", "Die Katze um 5 Uhr morgens",
+  "Wenn das Kind im Auto fragt: Sind wir bald da?", "Wenn du als Letzter ins Team gewählt wirst", "Kreisliga, 90. Minute", "Schiri, das war doch nie im Leben Abseits",
+  "Der Torwart in der Kreisliga", "Wenn der VAR sich meldet", "Ich am ersten Tag im Fitnessstudio", "Ich am Tag nach dem Beintraining",
+  "Neujahrsvorsätze am 3. Januar", "Wenn jemand vegan ist und es noch nicht gesagt hat", "Wenn die Pommes salzlos sind", "Spezi oder Cola-Mix?",
+  "Wenn Ananas auf der Pizza ist", "Mein Essen im Vergleich zum Rezeptbild", "Ich beim ersten Löffel zu heißer Suppe", "Wenn im Restaurant das Essen an dir vorbeiläuft",
+  "All you can eat, Runde fünf", "Wenn der Eiswagen klingelt", "Der letzte Chip in der Tüte", "Wenn jemand sagt: Ich bezahl heute",
+  "Mein Konto nach dem Online-Shopping", "Ich, wenn das Paket beim Nachbarn liegt", "Nicht zugestellt – ich war den ganzen Tag da", "Wenn der Rauchmelder nachts piept",
+  "Nachbar mit Laubbläser, Samstag 7 Uhr", "Wenn die Bohrmaschine um 8 Uhr startet", "Ich beim Möbelaufbau ohne Anleitung", "Eine Schraube bleibt übrig",
+  "Passwort falsch. Neues Passwort: darf nicht das alte sein", "Bitte alle Bilder mit Ampeln auswählen", "Cookies akzeptieren? Schon wieder?", "Update wird installiert … 3 %",
+  "Wenn du dein Handy suchst und damit telefonierst", "Wenn drei Punkte erscheinen und wieder verschwinden", "Gelesen um 14:03 Uhr", "Die 7-Minuten-Sprachnachricht",
+  "Wenn die Familiengruppe wieder Bilder schickt", "Ich, wenn jemand spoilert", "Noch eine Folge, dann schlaf ich", "Wenn das Internet im Endkampf laggt",
+  "Mein Teamkamerad im Ranked", "Wenn der Controller leer ist", "Ich nach „Nur noch eine Runde“", "Wenn jemand beim Brettspiel die Regeln ändert",
+  "Monopoly nach drei Stunden", "Ich, wenn ich beim Mensch ärgere dich nicht rausfliege", "Handtuch auf der Liege um 6 Uhr", "Deutsche im Urlaub bei 18 Grad",
+  "Ich nach fünf Minuten in der Sonne", "Beim TÜV", "Parken in der Innenstadt", "Wenn jemand auf der linken Spur 110 fährt",
+  "Fahrschule, erste Fahrt", "Blitzer in der 30er-Zone", "Tanken für 20 Euro", "Baustelle seit 2014",
+  "Beim Arzt: Bitte nehmen Sie noch kurz Platz", "Termin beim Bürgeramt in acht Monaten", "Wenn jemand im Kino redet", "Wenn du winkst und die Person jemand anderen meinte",
+  "Wenn der Friseur fragt: Gefällt’s?", "Ich tue so, als hätte ich es verstanden", "Wenn jemand meinen Witz lauter wiederholt", "Ich, wenn ich über meinen eigenen Witz lache"
 ];
 const AVATARS = ["🐸","🦆","🐱","🐶","🦉","🐵","🦙","🐧","🦖","🐙","👽","🤖","🦊","🐼","🍕","🌵"];
 const RATINGS = [[1,"😐","Meh"],[2,"🙂","Okay"],[3,"😂","Lustig"],[4,"🤣","Stark"],[5,"💀","Bin tot"]];
@@ -757,7 +808,7 @@ nameInput.value = me.name; avatarBtn.textContent = me.av;
 avatarBtn.onclick = () => { me.av = AVATARS[(AVATARS.indexOf(me.av) + 1) % AVATARS.length]; avatarBtn.textContent = me.av; ls.set("giffig-av", me.av); pushLobbyPresence(); };
 nameInput.oninput = () => { me.name = nameInput.value.trim().slice(0, 16); ls.set("giffig-name", me.name); $("#homeErr").textContent = ""; pushLobbyPresenceSoon(); };
 
-function show(view) { for (const v of ["home", "room", "solo"]) $("#" + v).hidden = v !== view; window.scrollTo(0, 0); }
+function show(view) { document.body.classList.toggle("inroom", view === "room"); if (view !== "room") document.body.classList.remove("playing"); for (const v of ["home", "room", "solo"]) $("#" + v).hidden = v !== view; window.scrollTo(0, 0); }
 
 // ---------- platform capabilities ----------
 let lobby = null, db = null, user = null, canWriteFame = null, canModerate = false;
@@ -853,7 +904,7 @@ let game = null, code = null, joinedAt = 0, myJa = 0;
 let G = null, lastG = null, amHost = false, hostDeadline = 0, hostMin = 0;
 let seenSeq = -1, localDeadline = 0, builtKey = "";
 
-function defaultG() { return { ph: "lobby", seq: 1, rem: 0, R: 5, T: 60, mode: "own", pool: "all", derb: false, rr: 3, sv: true, bon: [], r: 0, seed: 0, ord: [], gi: "", subs: [], sp: [], sa: [], top: [], vi: 0, sc: {}, nm: {}, best: null }; }
+function defaultG() { return { ph: "lobby", seq: 1, rem: 0, R: 5, T: 60, mode: "own", pool: "all", derb: false, rr: 3, sv: true, bon: [], r: 0, seed: 0, gs: 0, of: 0, kx: [], ord: [], gi: "", subs: [], sp: [], sa: [], top: [], vi: 0, sc: {}, nm: {}, best: null }; }
 
 function rawPlayers() {
   if (!game) return [];
@@ -861,6 +912,7 @@ function rawPlayers() {
   for (const p of game.peers()) {
     const pr = p.presence || {};
     if (typeof pr.pid !== "string" || !/^[a-z0-9]{8}$/.test(pr.pid)) continue;
+    if (G && G.kx && G.kx.includes(pr.pid) && pr.pid !== myPid) continue;  // vom Host entfernt
     const cur = byPid.get(pr.pid);
     if (!cur || p.updatedAt > cur.updatedAt) byPid.set(pr.pid, { ...pr, peer: p.peer, isMe: p.isMe && pr.pid === myPid, updatedAt: p.updatedAt });
   }
@@ -960,7 +1012,8 @@ function sanitizeG(g) {
   o.R = [3, 5, 7].includes(g.R) ? g.R : 5; o.T = [45, 60, 90].includes(g.T) ? g.T : 60;
   o.mode = MODES[g.mode] ? g.mode : "own"; o.pool = POOL_TEST[g.pool] ? g.pool : "all"; o.derb = g.derb === true; o.bon = Array.isArray(g.bon) ? g.bon.filter((x) => typeof x === "string").slice(0, maxPlayers()) : []; o.r = Number(g.r) || 0; o.seed = Number(g.seed) || 0;
   o.ord = Array.isArray(g.ord) ? g.ord.filter((x) => typeof x === "string").slice(0, maxPlayers()) : [];
-  o.gi = safeId(g.gi);
+  o.gi = safeId(g.gi); o.gs = Number(g.gs) || 0; o.of = Math.max(0, Math.floor(Number(g.of) || 0));
+  o.kx = Array.isArray(g.kx) ? g.kx.filter((x) => typeof x === "string").slice(0, 20) : [];
   o.rr = [3, 5, 7].includes(g.rr) ? g.rr : 3; o.sv = g.sv !== false;
   o.subs = Array.isArray(g.subs) ? g.subs.slice(0, maxPlayers()).map(cleanMeme) : [];
   o.sa = Array.isArray(g.sa) ? g.sa.slice(0, maxPlayers()).map((x) => (Array.isArray(x) ? [Number(x[0]) || 0, Number(x[1]) || 0] : [0, 0])) : [];
@@ -993,13 +1046,21 @@ function setPhase(g, ms) {
 function isDuel(g) { return g.mode === "same" || (g.mode === "mix" && g.r % 2 === 0); }
 function nextRound(g) {
   g.r += 1; g.ph = "make"; g.seed = 1 + Math.floor(Math.random() * 2e9);
-  g.ord = players().map((p) => p.pid); g.gi = isDuel(g) ? gid(pick(poolFor(g))) : ""; g.bon = [];
+  g.of = (g.of || 0) + (g.gi ? 0 : g.ord.length * 3);  // so viele GIFs aus dem gemischten Stapel sind schon verteilt
+  g.ord = players().map((p) => p.pid); g.gi = isDuel(g) ? gid(duelGif(g)) : ""; g.bon = [];
   g.subs = []; g.sp = []; g.sa = []; g.vi = 0;
   setPhase(g, g.T * 1000);
 }
+// Duell: kein GIF zweimal, bis der Topf leer ist
+let duelSeen = new Set();
+function duelGif(g) {
+  const pool = poolFor(g); let left = pool.filter((i) => !duelSeen.has(gid(i)));
+  if (!left.length) { duelSeen = new Set(); left = pool; }
+  const i = pick(left); duelSeen.add(gid(i)); return i;
+}
 function hostStart() {
   if (!amHost || !G) return;
-  const g = clone(G); g.r = 0; g.sc = {}; g.best = null; g.top = []; g.nm = {};
+  const g = clone(G); g.r = 0; g.sc = {}; g.best = null; g.top = []; g.nm = {}; g.gs = 1 + Math.floor(Math.random() * 2e9); g.of = 0; g.ord = []; g.gi = "";
   for (const p of players()) g.nm[p.pid] = [p.name, p.av];
   nextRound(g);
 }
@@ -1081,6 +1142,7 @@ function topFromHistory(n) {
 const lastReact = new Map(); let reactBaseline = false;
 function onGamePeers() {
   resolveHost(); scanChat();
+  if (!amHost && G && G.kx.includes(myPid)) { toast("Der Host hat dich aus dem Raum entfernt."); leaveRoom(); return; }
   // flying reactions from others
   for (const p of rawPlayers()) {
     const r = p.react; if (!r || typeof r !== "object") continue;
@@ -1100,6 +1162,13 @@ function floatEmoji(e) {
 // ---------- client: make phase state ----------
 let mk = null, presTimer = 0, reactN = 0;
 function resetMake() { mk = { key: -1, opts: [], g: 0, t: "", b: "", s: "k", ready: false, rr: 3, tp: null, bp: null }; $("#topInput").value = ""; $("#botInput").value = ""; }
+let gifSeen = new Set();
+const markSeen = (list) => { for (const i of list) gifSeen.add(gid(i)); };
+function freshGifs(pool, not) {
+  let left = pool.filter((i) => !gifSeen.has(gid(i)) && !not.includes(i));
+  if (left.length < 3) { gifSeen = new Set(); left = pool.filter((i) => !not.includes(i)); }
+  return shuffle(left).slice(0, 3);
+}
 function setupMake() {
   if (mk.key === G.seed) return;
   mk = { key: G.seed, opts: [], g: 0, t: "", b: "", s: mk.s || "k", ready: false, rr: G.rr || 3, tp: null, bp: null };
@@ -1107,9 +1176,15 @@ function setupMake() {
   if (G.gi) { const ix = ensureIndex(G.gi); mk.opts = [ix]; mk.g = ix; }
   else {
     const pool = poolFor(G);
-    const deck = shuffle(pool, seeded(G.seed));
-    const k = G.ord.indexOf(myPid);
-    mk.opts = k >= 0 ? [0, 1, 2].map((j) => deck[(k * 3 + j) % deck.length]) : shuffle(pool).slice(0, 3);
+    // Ein Stapel fürs ganze Spiel: Jede Runde bekommt jeder die nächsten GIFs, es wiederholt sich nichts
+    const deck = shuffle(pool, seeded(G.gs || G.seed));
+    const k = G.ord.indexOf(myPid), from = G.gs ? G.of : 0;
+    mk.opts = k >= 0 ? [0, 1, 2].map((j) => deck[(from + k * 3 + j) % deck.length]) : freshGifs(pool, []);
+    if (k >= 0 && mk.opts.some((i) => gifSeen.has(gid(i)))) {  // schon beim Neu-Würfeln oder im letzten Spiel gesehen
+      const keep = mk.opts.filter((i) => !gifSeen.has(gid(i)));
+      mk.opts = keep.concat(freshGifs(pool, keep)).slice(0, 3);
+    }
+    markSeen(mk.opts);
     mk.g = mk.opts[0];
   }
   $("#topInput").value = ""; $("#botInput").value = "";
@@ -1140,8 +1215,7 @@ wireEditor({ top: "#topInput", bot: "#botInput", style: "#segStyle" }, () => mk,
 $("#rerollBtn").onclick = () => {
   if (!mk || mk.rr <= 0 || mk.ready || G.gi) return;
   mk.rr -= 1;
-  const pool = shuffle(poolFor(G).filter((i) => !mk.opts.includes(i)));
-  mk.opts = pool.slice(0, 3); mk.g = mk.opts[0];
+  mk.opts = freshGifs(poolFor(G), mk.opts); markSeen(mk.opts); mk.g = mk.opts[0];
   builtKey = ""; render(); pushSub(true);
 };
 $("#readyBtn").onclick = () => {
@@ -1341,6 +1415,8 @@ function render() {
   }
   if (G.seq !== seenSeq) { if (seenSeq !== -1 && (G.ph === "make" || G.ph === "vote")) sfx("phase"); seenSeq = G.seq; localDeadline = Date.now() + G.rem; builtKey = ""; if (G.ph === "make") closeOverlays(); }
   recordRound();
+  document.body.classList.toggle("playing", G.ph === "make" || G.ph === "vote" || G.ph === "res");
+  if (scrollPh !== G.ph + G.r) { if (scrollPh && G.ph !== "lobby") window.scrollTo(0, 0); scrollPh = G.ph + G.r; }  // neue Phase immer von oben
   const spectator = iAmSpec();
   $("#roleBtn").textContent = spectator ? "🎮 Mitspielen" : "👀 Zuschauen";
   $("#phaseTitle").textContent = (PHASE_TITLE[G.ph] || "") + (G.ph !== "lobby" && G.ph !== "end" ? " · Runde " + G.r + "/" + G.R : "") + (spectator ? " (Zuschauer)" : "");
@@ -1356,6 +1432,12 @@ function render() {
   else if (G.ph === "end") renderEnd();
 }
 
+function hostKick(p) {
+  if (!amHost || !G || !confirm(p.name + " aus dem Raum entfernen?")) return;
+  const g = clone(G); g.kx = (g.kx || []).filter((x) => x !== p.pid).concat(p.pid).slice(-20);
+  pushG(g); toast(p.name + " wurde entfernt.");
+}
+let scrollPh = "";
 function renderPlayers(pl) {
   const box = $("#players"); box.textContent = "";
   const hostPid = (rawPlayers().find((p) => p.g) || {}).pid;
@@ -1365,6 +1447,10 @@ function renderPlayers(pl) {
     if (p.pid === hostPid) c.append(el("span", "crown", "👑"));
     if (G && G.ph !== "lobby") c.append(el("span", "pts", String(Number(G.sc[p.pid]) || 0)));
     if (G && G.ph === "make" && p.ready && p.sub && p.sub.k === G.seed) c.append(el("span", "ok", "✓"));
+    if (amHost && !p.isMe) {
+      const x = el("button", "kick", "✕"); x.type = "button"; x.title = p.name + " entfernen"; x.setAttribute("aria-label", p.name + " aus dem Raum entfernen");
+      x.onclick = () => hostKick(p); c.append(x);
+    }
     box.append(c);
   }
   const sp = spectators();
@@ -1427,6 +1513,10 @@ function renderMake(pl, spectator) {
   $("#makeStatus").textContent = spectator ? "Du schaust zu. Ab der nächsten Lobby spielst du mit." : readyN + " von " + pl.length + " fertig. Wenn die Zeit abläuft, zählt dein aktueller Entwurf.";
 }
 
+document.addEventListener("keydown", (e) => {
+  if (!G || G.ph !== "vote" || e.ctrlKey || e.metaKey || e.altKey || !/^[1-5]$/.test(e.key) || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) return;
+  const b = $("#ratings").querySelector('.rate[data-v="' + e.key + '"]'); if (b && !b.disabled) b.click();
+});
 function renderVote(pl) {
   const s = G.subs[G.vi]; if (!s) return;
   const spec = iAmSpec(), key = "vote" + G.seq + (spec ? "s" : "p");
@@ -1565,7 +1655,9 @@ function openGallery() {
 }
 $("#galleryBtn").onclick = openGallery; $("#galleryClose").onclick = () => { $("#gallery").hidden = true; };
 
+$("#nextBtn").onclick = () => { if (!amHost || !G || G.ph !== "res") return; hostDeadline = Date.now(); hostTick(); };
 function renderRes() {
+  $("#nextBar").hidden = !amHost; $("#nextBtn").textContent = G.r < G.R ? "Nächste Runde ▶" : "Zur Siegerehrung 🏆";
   const key = "res" + G.seq; if (builtKey === key) return; builtKey = key;
   const box = $("#results"); box.textContent = "";
   if (!G.subs.length) { box.append(el("p", "vote-note", "Diese Runde hat niemand ein Meme abgegeben.")); return; }
@@ -1717,11 +1809,14 @@ function soloPreview() {
 $("#soloReset").onclick = () => { solo.tp = solo.bp = null; soloPreview(); };
 wireEditor({ top: "#soloTop", bot: "#soloBot", style: "#soloStyle" }, () => solo, soloPreview);
 $("#soloReroll").onclick = soloDeal;
+const ideaSeen = new Set();
 function wireIdea(btnSel, inputSel) {
   $(btnSel).onclick = () => {
     const inp = $(inputSel); if (inp.disabled) return;
     const list = game && G && G.derb ? IDEAS.concat(IDEAS_DERB) : IDEAS;
-    let idea = pick(list); if (idea === inp.value) idea = pick(list);
+    let left = list.filter((x) => !ideaSeen.has(x));
+    if (!left.length) { ideaSeen.clear(); left = list; }
+    const idea = pick(left); ideaSeen.add(idea);
     inp.value = idea; inp.dispatchEvent(new Event("input")); inp.focus();
   };
 }
